@@ -8,7 +8,13 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
-import { CATEGORIES, SITE, type CategoryId, type Product } from "@/config/site";
+import {
+  CATEGORIES,
+  SITE,
+  type CategoryId,
+  type PriceTier,
+  type Product,
+} from "@/config/site";
 import {
   Dialog,
   DialogContent,
@@ -250,7 +256,17 @@ export function CatalogSection() {
                       <div className="product-card-bottom">
                         <span className="product-price">
                           DA{" "}
-                          <strong>€{Math.min(...product.tiers.map((tier) => tier.price))}</strong>
+                          <strong>
+                            €
+                            {Math.min(
+                              ...product.tiers
+                                .filter(
+                                  (tier): tier is PriceTier & { price: number } =>
+                                    tier.price !== null,
+                                )
+                                .map((tier) => tier.price),
+                            )}
+                          </strong>
                         </span>
                         <button
                           type="button"
@@ -311,7 +327,7 @@ export function CatalogSection() {
                 >
                   {selectedProduct.tiers.map((tier) => (
                     <option key={tier.weight} value={tier.weight}>
-                      {tier.weight} — €{tier.price}
+                      {tier.weight} — {tier.price === null ? "IN PRIVATO" : `€${tier.price}`}
                     </option>
                   ))}
                 </select>
@@ -326,7 +342,7 @@ export function CatalogSection() {
                     onClick={() => setSelectedWeight(tier.weight)}
                   >
                     <span>{tier.weight}</span>
-                    <strong>€{tier.price}</strong>
+                    <strong>{tier.price === null ? "IN PRIVATO" : `€${tier.price}`}</strong>
                   </button>
                 ))}
               </div>

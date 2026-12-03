@@ -1,6 +1,4 @@
 const maradonaVideoUrl = "/222.mp4";
-const superBoofVideoUrl = "/IMG_0124.mp4";
-const americaSnowVideoUrl = "/dry-premium-city-farm-america-snow.mp4";
 const tropicanaCherryVideoUrl = "/DF670CF8-B23B-4767-84EC-F87C4A054B37.mp4";
 const mountainGiantsVideoUrl = "/a2155f161cba47e59f55d98723939e2b.mp4";
 const logoUrl = "/logo.jpg";
@@ -23,7 +21,7 @@ export const SITE = {
 };
 
 // Riportato a numero, così i calcoli del frontend funzionano
-export type PriceTier = { weight: string; price: number };
+export type PriceTier = { weight: string; price: number | null };
 export type ProductTag = "new" | "featured";
 
 export type Product = {
@@ -47,16 +45,9 @@ export type Category = {
   products: Product[];
 };
 
-const TIERS_B: PriceTier[] = [
-  { weight: "1 g", price: 15 },
-  { weight: "5 g", price: 65 },
-  { weight: "50 g", price: 800 },
-];
-
 const TIERS_C: PriceTier[] = [
-  { weight: "1 g", price: 17 },
-  { weight: "5 g", price: 65 },
-  { weight: "50 g", price: 800 },
+  { weight: "5 g", price: 50 },
+  { weight: "50 g", price: null },
 ];
 
 const TIERS_E: PriceTier[] = [
@@ -64,13 +55,6 @@ const TIERS_E: PriceTier[] = [
   { weight: "10 g", price: 50 },
   { weight: "50 g", price: 175 },
   { weight: "100 g", price: 350 },
-];
-
-const TIERS_F: PriceTier[] = [
-  { weight: "1.20 g", price: 20 },
-  { weight: "5 g", price: 80 },
-  { weight: "10 g", price: 160 },
-  { weight: "25 g", price: 300 },
 ];
 
 export const CATEGORIES: Category[] = [
@@ -89,12 +73,16 @@ export const CATEGORIES: Category[] = [
         tiers: TIERS_E,
       },
       {
-        id: "nectar-boyz-super-boof",
-        name: "NECTAR BOYZ\n✅SUPER BOOF✈️",
-        video: superBoofVideoUrl,
+        id: "mountain-giants-linea-viola",
+        name: "MOUNTAIN GIANTS\nLINEA VIOLA 🟣",
+        video: "/CD45BD77-19AE-4454-8876-A26DDD498FBB.mov",
         tags: ["new"],
         publishedAt: "2026-11-21",
-        tiers: TIERS_F,
+        tiers: [
+          { weight: "1.20 g", price: 20 },
+          { weight: "5 g", price: 70 },
+          { weight: "10 g", price: 130 },
+        ],
       },
       // --- PRODOTTO AGGIORNATO ---
       {
@@ -119,14 +107,6 @@ export const CATEGORIES: Category[] = [
     description: "Selezione esclusiva, novità selezionate con cura.",
     accent: "ember",
     products: [
-      {
-        id: "america-snow",
-        name: "⛽AMERICA SNOW⛽",
-        video: americaSnowVideoUrl,
-        tags: ["new"],
-        publishedAt: "2026-11-12",
-        tiers: TIERS_B,
-      },
       {
         id: "tropicana-cherry",
         name: "🍒TROPICANA CHERRY🍒",
