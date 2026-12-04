@@ -316,7 +316,9 @@ export function CatalogSection() {
               <DialogHeader>
                 <span className="product-category">{selectedProduct.categoryName}</span>
                 <DialogTitle>{selectedProduct.name}</DialogTitle>
-                <DialogDescription>{selectedProduct.categoryDescription}</DialogDescription>
+                <DialogDescription className="product-description">
+                  {selectedProduct.description ?? selectedProduct.categoryDescription}
+                </DialogDescription>
               </DialogHeader>
 
               <label className="variant-field">

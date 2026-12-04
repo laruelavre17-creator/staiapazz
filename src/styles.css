@@ -1884,6 +1884,10 @@
     padding: 34px 30px 25px;
   }
 
+  .product-dialog .product-description {
+    white-space: pre-line;
+  }
+
   .product-dialog [data-slot="dialog-close"],
   .product-dialog > button {
     z-index: 3;

@@ -74,7 +74,7 @@ export const CATEGORIES: Category[] = [
       },
       {
         id: "mountain-giants-linea-viola",
-        name: "MOUNTAIN GIANTS\nLINEA VIOLA 🟣",
+        name: "MOUNTAIN GIANTS\nLINEA VIOLA 🟣 4 FRUITS",
         video: "/CD45BD77-19AE-4454-8876-A26DDD498FBB.mov",
         tags: ["new"],
         publishedAt: "2026-11-21",
@@ -82,6 +82,20 @@ export const CATEGORIES: Category[] = [
           { weight: "1.20 g", price: 20 },
           { weight: "5 g", price: 70 },
           { weight: "10 g", price: 130 },
+        ],
+      },
+      {
+        id: "nectar-boyz-carta-oro",
+        name: "⚠️NECTAR BOYZ 🏆\n🤝CARTA ORO🥇",
+        description: "STRAIN\n\n• Pinadawg🚀\n• Fruit joy🍒🍋",
+        video: "/IMG_0459.MOV",
+        tags: ["new"],
+        publishedAt: "2026-12-04",
+        tiers: [
+          { weight: "1.20 g", price: 20 },
+          { weight: "5 g", price: 60 },
+          { weight: "10 g", price: 120 },
+          { weight: "100 g", price: 800 },
         ],
       },
       // --- PRODOTTO AGGIORNATO ---
