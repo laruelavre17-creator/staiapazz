@@ -16,7 +16,7 @@ const WELCOME_TEXT = `
 const WELCOME_KEYBOARD = {
   inline_keyboard: [
     [{ text: "🛒 VETRINA", url: "https://hsh.hazebmb22.workers.dev/" }],
-    [{ text: "📩 CONTATTAMI", url: "https://t.me/zio_biod001" }],
+    [{ text: "📩 CONTATTAMI", url: "https://t.me/ZIO_PABLO" }],
     [{ text: "👥 GRUPPO TELEGRAM", url: "https://t.me/+uKGY2NmftZY4YzVk" }],
     [{ text: "📸 SOCIAL MEDIA", url: "https://www.instagram.com/h4sh_bomb0.1/" }],
   ],
