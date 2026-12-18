@@ -1,4 +1,3 @@
-const maradonaVideoUrl = "/222.mp4";
 const tropicanaCherryVideoUrl = "/DF670CF8-B23B-4767-84EC-F87C4A054B37.mp4";
 const mountainGiantsVideoUrl = "/a2155f161cba47e59f55d98723939e2b.mp4";
 const logoUrl = "/logo.jpg";
@@ -50,13 +49,6 @@ const TIERS_C: PriceTier[] = [
   { weight: "50 g", price: null },
 ];
 
-const TIERS_E: PriceTier[] = [
-  { weight: "5 g", price: 25 },
-  { weight: "10 g", price: 50 },
-  { weight: "50 g", price: 175 },
-  { weight: "100 g", price: 350 },
-];
-
 export const CATEGORIES: Category[] = [
   {
     id: "🍫",
@@ -65,23 +57,28 @@ export const CATEGORIES: Category[] = [
     accent: "gold",
     products: [
       {
-        id: "dry-premium-city-farm-maradona",
-        name: "DRY PREMIUM CITY🏡\n✅FARM MARADONA 👨‍🔬",
-        video: maradonaVideoUrl,
+        id: "akatsuki",
+        name: "AKATSUKI\n🥷🥷🥷🥷🥷",
+        description: "~PlasmaStatic\n(Formato egg 10g)\n•Sorbitto",
+        video: "/82CE8C31-13C6-41B7-8772-99EB6F3E931A.mp4",
         tags: ["new"],
-        publishedAt: "2026-11-15",
-        tiers: TIERS_E,
+        publishedAt: "2026-12-18",
+        tiers: [
+          { weight: "1 g", price: 20 },
+          { weight: "5 g", price: 100 },
+          { weight: "10 g (OVETTO)", price: 200 },
+        ],
       },
       {
-        id: "mountain-giants-linea-viola",
-        name: "MOUNTAIN GIANTS\nLINEA VIOLA 🟣 4 FRUITS",
-        video: "/CD45BD77-19AE-4454-8876-A26DDD498FBB.mov",
+        id: "dry-sift",
+        name: "💨😜 DRY SIFT 😜💨",
+        description: "5G 30€\n100G 450€",
+        video: "/D5F51C4F-C0E8-40CF-8D4C-0A4497BD4B67.mp4",
         tags: ["new"],
-        publishedAt: "2026-11-21",
+        publishedAt: "2026-12-18",
         tiers: [
-          { weight: "1.20 g", price: 20 },
-          { weight: "5 g", price: 70 },
-          { weight: "10 g", price: 130 },
+          { weight: "5 g", price: 30 },
+          { weight: "100 g", price: 450 },
         ],
       },
       {
