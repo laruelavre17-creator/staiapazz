@@ -110,6 +110,21 @@ export const CATEGORIES: Category[] = [
           { weight: "Box + 🗡️🗡️🗡️ + 100g WPFF", price: 3500 },
         ],
       },
+      {
+        id: "plasma-static",
+        name: "PLASMA STATIC 💣",
+        description: "•PeachLimeade",
+        video: "/IMG_0001.mp4",
+        tags: ["new"],
+        publishedAt: "2026-12-20",
+        tiers: [
+          { weight: "1.20 g", price: 20 },
+          { weight: "5 g", price: 70 },
+          { weight: "10 g", price: 140 },
+          { weight: "50 g", price: 500 },
+          { weight: "100 g", price: 1100 },
+        ],
+      },
     ],
   },
   {
