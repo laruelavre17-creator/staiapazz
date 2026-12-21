@@ -5931,6 +5931,11 @@ body {
 }
 
 @media (max-width: 760px) {
+  .winter-backdrop {
+    inset: 0 auto auto 0;
+    height: 100lvh;
+  }
+
   .winter-backdrop::after {
     filter: blur(16px) brightness(0.34) saturate(0.78);
   }
