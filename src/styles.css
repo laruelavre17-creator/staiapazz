@@ -748,7 +748,7 @@
 
   body {
     background: #050505;
-    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
   }
 
   body::before {
@@ -1580,7 +1580,7 @@
     border-radius: 999px;
     background: rgba(9, 12, 10, 0.81);
     color: #caff55;
-    font-size: 0.54rem;
+    font-size: 0.62rem;
     font-weight: 800;
     letter-spacing: 0.075em;
     backdrop-filter: blur(8px);
@@ -6025,4 +6025,26 @@ body {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
+}
+
+.product-dialog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.product-dialog-meta .product-category {
+  margin-bottom: 0;
+}
+
+.modal-offer-badge {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 7px;
+  background: #c62828;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
 }

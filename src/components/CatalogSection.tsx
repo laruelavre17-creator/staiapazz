@@ -419,7 +419,12 @@ export function CatalogSection() {
             <ProductMedia product={selectedProduct} large />
             <div className="product-dialog-details">
               <DialogHeader>
-                <span className="product-category">{selectedProduct.categoryName}</span>
+                <div className="product-dialog-meta">
+                  <span className="product-category">{selectedProduct.categoryName}</span>
+                  {getOfferTier(selectedProduct) && (
+                    <span className="modal-offer-badge">OFFERTA</span>
+                  )}
+                </div>
                 <DialogTitle>{selectedProduct.name}</DialogTitle>
                 <DialogDescription className="product-description">
                   {selectedProduct.description ?? selectedProduct.categoryDescription}
