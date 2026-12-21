@@ -38,13 +38,18 @@ export function WinterBackdrop() {
 
   return (
     <div ref={backdropRef} className="winter-backdrop" aria-hidden="true">
-      <img
-        className="winter-backdrop-image"
-        src="/Gemini_Generated_Image_ac7f4fba11682683.jpeg"
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-      />
+      <picture className="winter-backdrop-image">
+        <source
+          media="(max-width: 760px)"
+          srcSet="/Gemini_Generated_Image_28209e516ffde1ec.jpeg"
+        />
+        <img
+          src="/Gemini_Generated_Image_ac7f4fba11682683.jpeg"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+        />
+      </picture>
       <div className="winter-haze" />
     </div>
   );
