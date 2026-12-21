@@ -5439,6 +5439,7 @@ body {
   opacity: 0.38;
   transform: perspective(700px) rotateX(62deg) scale(1.5) translateY(28%);
   transform-origin: 68% 100%;
+  translate: 0 0;
   animation: hero-grid-drift 16s linear infinite;
 }
 
@@ -5632,8 +5633,8 @@ body {
 }
 
 @keyframes hero-grid-drift {
-  0% { background-position: 0 0, 0 0; }
-  100% { background-position: 56px 56px, -56px 56px; }
+  0% { translate: 0 0; }
+  100% { translate: -56px 56px; }
 }
 
 @keyframes hero-particle-float {

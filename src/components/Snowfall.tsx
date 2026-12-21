@@ -40,6 +40,7 @@ export function Snowfall() {
     let sparkles: Sparkle[] = [];
 
     const lowPower =
+      window.innerWidth < 700 ||
       (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) ||
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
 
@@ -129,8 +130,8 @@ export function Snowfall() {
         context.beginPath();
         context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
         context.fillStyle = `rgba(238, 248, 255, ${flake.opacity})`;
-        context.shadowColor = "rgba(220, 238, 255, 0.72)";
-        context.shadowBlur = flake.depth > 0.78 ? flake.radius * 1.6 : 0;
+        context.shadowColor = lowPower ? "transparent" : "rgba(220, 238, 255, 0.72)";
+        context.shadowBlur = !lowPower && flake.depth > 0.78 ? flake.radius * 1.6 : 0;
         context.fill();
       }
 
