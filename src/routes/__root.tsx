@@ -11,6 +11,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SITE } from "../config/site";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Snowfall } from "../components/Snowfall";
+import { WinterBackdrop } from "../components/WinterBackdrop";
 
 const basePath = import.meta.env.BASE_URL || "/";
 
@@ -81,7 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     title: "H4SH BOMB",
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#080908", media: "(prefers-color-scheme: dark)" },
+      { name: "theme-color", content: "#080908" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "description", content: "H4SH BOMB — Prodotti impeccabili, selezionati con cura. Consegna in tutta Italia." },
       { name: "author", content: "H4SH BOMB" },
       { property: "og:title", content: "H4SH BOMB" },
@@ -89,7 +95,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:image", content: `${SITE.logoUrl}` },
       { property: "og:image:alt", content: "H4SH BOMB logo" },
-      { name: "theme-color", content: "#050509" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "H4SH BOMB" },
       { name: "twitter:description", content: "H4SH BOMB — Prodotti impeccabili, selezionati con cura. Consegna in tutta Italia." },
@@ -102,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: `${basePath}favicon.svg?v=3`, type: "image/svg+xml" },
       { rel: "icon", href: `${basePath}favicon.ico?v=3`, type: "image/x-icon" },
@@ -141,8 +146,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="winter-root">
+        <WinterBackdrop />
+        <Snowfall />
+        <Outlet />
+      </div>
     </QueryClientProvider>
   );
 }

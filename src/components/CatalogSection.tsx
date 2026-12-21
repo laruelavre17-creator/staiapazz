@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpDown,
   CheckCircle2,
@@ -65,17 +65,49 @@ const getProductLink = (product?: CatalogProduct, weight?: string) => {
 };
 
 function ProductMedia({ product, large = false }: { product: CatalogProduct; large?: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void video.play().catch((error: unknown) => {
+            if (
+              error instanceof DOMException &&
+              (error.name === "NotAllowedError" || error.name === "AbortError")
+            ) {
+              return;
+            }
+            console.error(`Unable to play video for "${product.name}".`, error);
+          });
+        } else {
+          video.pause();
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0.01 },
+    );
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [product.name]);
+
   return (
     <div className={`product-media${large ? " product-media-large" : ""}`}>
       {product.video ? (
         <video
+          ref={videoRef}
           src={product.video}
-          autoPlay
           loop
           muted
           playsInline
           controls={large}
-          preload="metadata"
+          preload={large ? "metadata" : "none"}
           aria-label={`Video del prodotto ${product.name}`}
         />
       ) : product.image ? (

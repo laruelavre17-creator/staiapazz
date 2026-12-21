@@ -88,6 +88,37 @@ function Index() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const hero = document.querySelector(".hero-section");
+    if (!(hero instanceof HTMLElement) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let frame = 0;
+    const updatePointer = (event: PointerEvent) => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const bounds = hero.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width) * 100;
+        const y = ((event.clientY - bounds.top) / bounds.height) * 100;
+        hero.style.setProperty("--pointer-x", `${Math.max(0, Math.min(100, x))}%`);
+        hero.style.setProperty("--pointer-y", `${Math.max(0, Math.min(100, y))}%`);
+      });
+    };
+    const resetPointer = () => {
+      hero.style.setProperty("--pointer-x", "50%");
+      hero.style.setProperty("--pointer-y", "35%");
+    };
+
+    hero.addEventListener("pointermove", updatePointer, { passive: true });
+    hero.addEventListener("pointerleave", resetPointer);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      hero.removeEventListener("pointermove", updatePointer);
+      hero.removeEventListener("pointerleave", resetPointer);
+    };
+  }, []);
+
   const confirmAge = () => {
     try {
       window.sessionStorage.setItem("age-verified", "true");
@@ -241,89 +272,100 @@ function Index() {
 
         <main>
           <section className="hero-section page-section" aria-labelledby="brand-title">
-            <div className="hero-orb hero-orb-one" aria-hidden="true" />
-            <div className="hero-orb hero-orb-two" aria-hidden="true" />
+            <div className="hero-atmosphere" aria-hidden="true">
+              <div className="hero-aurora hero-aurora-one" />
+              <div className="hero-aurora hero-aurora-two" />
+              <div className="hero-grid" />
+              <div className="hero-particles">
+                {Array.from({ length: 14 }, (_, index) => (
+                  <i key={index} style={{ "--particle-index": index } as CSSProperties} />
+                ))}
+              </div>
+            </div>
             <div className="hero-content">
-              <div className="brand-wordmark-wrap reveal">
+              <div className="hero-identity reveal">
                 <div className="brand-badge hero-logo ring">
                   <img src={SITE.logoUrl} alt="" className="brand-image" />
                 </div>
-                <h1 id="brand-title" className="brand-wordmark">
-                  {SITE.brandName}
-                </h1>
-                <p className="hero-kicker">CATALOGO PRIVATO · SELEZIONE RISERVATA</p>
-              </div>
-
-              <div className="catalog-pill reveal">
-                <ShieldCheck aria-hidden="true" />
-                CATALOGO VERIFICATO · 18+
-              </div>
-
-              <div className="hours-card reveal">
-                <div className="hours-card-top">
-                  <span
-                    className={`status-dot ${openingStatus?.isOpen ? "status-dot-green" : "status-dot-red"}`}
-                  />
-                  <span className="hours-state">{openingStatus?.isOpen ? "APERTO" : "CHIUSO"}</span>
-                  <span className="hours-divider" />
-                  <Clock3 aria-hidden="true" />
-                  <span>
-                    ORARI {SITE.openingTime} – {SITE.closingTime}
-                  </span>
+                <div className="hero-title-block">
+                  <p className="hero-kicker">CATALOGO PRIVATO · SELEZIONE RISERVATA</p>
+                  <h1 id="brand-title" className="brand-wordmark">
+                    {SITE.brandName}
+                  </h1>
                 </div>
-                <div className="hours-subtitle">
-                  Lun–Dom {SITE.openingTime} – {SITE.closingTime} ({SITE.timeZoneLabel})
-                </div>
-                <div className="hours-address">
-                  {openingStatus
-                    ? openingStatus.isOpen
-                      ? `Chiudiamo tra ${openingStatus.countdown}`
-                      : `Riapriamo tra ${openingStatus.countdown}`
-                    : "Orari di apertura in aggiornamento"}
+                <div className="catalog-pill reveal">
+                  <ShieldCheck aria-hidden="true" />
+                  CATALOGO VERIFICATO · 18+
                 </div>
               </div>
 
-              <p className="lead-copy">
-                Contattaci solo per i prodotti mostrati in questo catalogo
-              </p>
+              <div className="hero-console reveal">
+                <div className="hours-card">
+                  <div className="hours-card-top">
+                    <span
+                      className={`status-dot ${openingStatus?.isOpen ? "status-dot-green" : "status-dot-red"}`}
+                    />
+                    <span className="hours-state">{openingStatus?.isOpen ? "APERTO" : "CHIUSO"}</span>
+                    <span className="hours-divider" />
+                    <Clock3 aria-hidden="true" />
+                    <span>
+                      ORARI {SITE.openingTime} – {SITE.closingTime}
+                    </span>
+                  </div>
+                  <div className="hours-subtitle">
+                    Lun–Dom {SITE.openingTime} – {SITE.closingTime} ({SITE.timeZoneLabel})
+                  </div>
+                  <div className="hours-address">
+                    {openingStatus
+                      ? openingStatus.isOpen
+                        ? `Chiudiamo tra ${openingStatus.countdown}`
+                        : `Riapriamo tra ${openingStatus.countdown}`
+                      : "Orari di apertura in aggiornamento"}
+                  </div>
+                </div>
 
-              <div className="action-row reveal">
-                <a
-                  href={SITE.telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="primary-action"
-                >
-                  <Telegram aria-hidden="true" />
-                  Contattaci su Telegram
-                </a>
-                <a
-                  href={SITE.telegramReviewsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ghost-action"
-                >
-                  Gruppo Telegram
-                </a>
-                {SITE.instagramUrl ? (
+                <p className="lead-copy">
+                  Contattaci solo per i prodotti mostrati in questo catalogo
+                </p>
+
+                <div className="action-row">
                   <a
-                    href={SITE.instagramUrl}
+                    href={SITE.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="primary-action"
+                  >
+                    <Telegram aria-hidden="true" />
+                    Contattaci su Telegram
+                  </a>
+                  <a
+                    href={SITE.telegramReviewsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ghost-action"
                   >
-                    <Instagram aria-hidden="true" /> Instagram
+                    Gruppo Telegram
                   </a>
-                ) : (
-                  <button
-                    type="button"
-                    className="ghost-action"
-                    disabled
-                    title="Configura SITE.instagramUrl"
-                  >
-                    <Instagram aria-hidden="true" /> Instagram
-                  </button>
-                )}
+                  {SITE.instagramUrl ? (
+                    <a
+                      href={SITE.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ghost-action"
+                    >
+                      <Instagram aria-hidden="true" /> Instagram
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className="ghost-action"
+                      disabled
+                      title="Configura SITE.instagramUrl"
+                    >
+                      <Instagram aria-hidden="true" /> Instagram
+                    </button>
+                  )}
+                </div>
               </div>
 
               <a className="scroll-cue" href="#come-ordinare">
