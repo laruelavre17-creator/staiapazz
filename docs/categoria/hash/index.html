@@ -46,7 +46,7 @@
           </div>
           <div class="product-grid">
           <article class="product-card">
-            <video controls autoplay muted loop playsinline preload="auto">
+            <video controls muted loop playsinline preload="metadata" data-product-video>
               <source src="../../82CE8C31-13C6-41B7-8772-99EB6F3E931A.mp4" type="video/mp4" />
             </video>
             <h2>AKATSUKI<br />🥷🥷🥷🥷🥷</h2>
@@ -58,7 +58,7 @@
             </ul>
           </article>
           <article class="product-card">
-            <video controls autoplay muted loop playsinline preload="auto">
+            <video controls muted loop playsinline preload="metadata" data-product-video>
               <source src="../../D5F51C4F-C0E8-40CF-8D4C-0A4497BD4B67.mp4" type="video/mp4" />
             </video>
             <h2>💨😜 DRY SIFT 😜💨</h2>
@@ -69,7 +69,7 @@
             </ul>
           </article>
           <article class="product-card">
-            <video controls autoplay muted loop playsinline preload="auto">
+            <video controls muted loop playsinline preload="metadata" data-product-video>
               <source src="../../IMG_0459.mp4" type="video/mp4" />
             </video>
             <h2>⚠️NECTAR BOYZ 🏆<br />🤝CARTA ORO🥇</h2>
@@ -82,7 +82,7 @@
             </ul>
           </article>
           <article class="product-card">
-            <video controls autoplay muted loop playsinline preload="auto">
+            <video controls muted loop playsinline preload="metadata" data-product-video>
               <source src="../../a2155f161cba47e59f55d98723939e2b.mp4" type="video/mp4" />
             </video>
             <h2>😉LIMITED EDITION MOUNTAIN GIANTS✅</h2>
@@ -95,7 +95,7 @@
             </ul>
           </article>
           <article class="product-card">
-            <video controls autoplay muted loop playsinline preload="auto">
+            <video controls muted loop playsinline preload="metadata" data-product-video>
               <source src="../../IMG_0001.mp4" type="video/mp4" />
             </video>
             <h2>PLASMA STATIC 💣</h2>
@@ -118,7 +118,7 @@
           </div>
           <div class="product-grid">
           <article class="product-card">
-            <video controls autoplay muted loop playsinline preload="auto">
+            <video controls muted loop playsinline preload="metadata" data-product-video>
               <source src="../../DF670CF8-B23B-4767-84EC-F87C4A054B37.mp4" type="video/mp4" />
             </video>
             <h2>🍒TROPICANA CHERRY🍒</h2>
@@ -132,5 +132,49 @@
         </section>
       </main>
     </div>
+    <script>
+      const productVideos = document.querySelectorAll("[data-product-video]");
+      productVideos.forEach((video) => {
+        video.defaultPlaybackRate = 1;
+        video.addEventListener("loadedmetadata", () => {
+          video.defaultPlaybackRate = 1;
+          video.playbackRate = 1;
+        });
+      });
+
+      const productVideoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const video = entry.target;
+            if (entry.isIntersecting) {
+              video.defaultPlaybackRate = 1;
+              video.playbackRate = 1;
+              video.play().catch((error) => {
+                if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+                  console.error("Unable to play product video.", error);
+                }
+              });
+            } else {
+              video.pause();
+            }
+          });
+        },
+        { rootMargin: "120px 0px", threshold: 0.01 },
+      );
+
+      productVideos.forEach((video) => {
+        video.addEventListener("error", () => {
+          productVideoObserver.unobserve(video);
+          const fallback = document.createElement("div");
+          fallback.className = "product-video-error";
+          fallback.setAttribute("role", "img");
+          fallback.setAttribute("aria-label", "Video prodotto non disponibile");
+          fallback.textContent = "Video non disponibile";
+          video.replaceWith(fallback);
+          console.error("Unable to load product video.", video.error);
+        });
+        productVideoObserver.observe(video);
+      });
+    </script>
   </body>
 </html>

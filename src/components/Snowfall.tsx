@@ -40,22 +40,28 @@ export function Snowfall() {
     let sparkles: Sparkle[] = [];
 
     const lowPower =
-      window.innerWidth < 700 ||
       (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) ||
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
 
-    const createFlake = (randomY = true): Flake => {
+    // Mutazione in-place: evita allocazioni ad ogni respawn
+    const initFlake = (flake: Flake, randomY: boolean): void => {
       const depth = Math.random();
-      return {
-        x: Math.random() * width,
-        y: randomY ? Math.random() * height : -8,
-        radius: 0.55 + depth * 2.7,
-        speed: 22 + depth * 72,
-        drift: 5 + depth * 23,
-        phase: Math.random() * Math.PI * 2,
-        opacity: 0.2 + depth * 0.56,
-        depth,
+      flake.x = Math.random() * width;
+      flake.y = randomY ? Math.random() * height : -8;
+      flake.radius = 0.55 + depth * 2.7;
+      flake.speed = 22 + depth * 72;
+      flake.drift = 5 + depth * 23;
+      flake.phase = Math.random() * Math.PI * 2;
+      flake.opacity = 0.2 + depth * 0.56;
+      flake.depth = depth;
+    };
+
+    const createFlake = (randomY = true): Flake => {
+      const flake: Flake = {
+        x: 0, y: 0, radius: 0, speed: 0, drift: 0, phase: 0, opacity: 0, depth: 0,
       };
+      initFlake(flake, randomY);
+      return flake;
     };
 
     const createSparkle = (): Sparkle => ({
@@ -68,10 +74,15 @@ export function Snowfall() {
     });
 
     const resize = () => {
+      const nextWidth = Math.max(window.innerWidth, 1);
+      const nextHeight = Math.max(window.innerHeight, 1);
+      // Evita riallocazione buffer canvas se dimensioni invariate
+      if (nextWidth === width && nextHeight === height) return;
+
       const previousWidth = width;
       const previousHeight = height;
-      width = Math.max(window.innerWidth, 1);
-      height = Math.max(window.innerHeight, 1);
+      width = nextWidth;
+      height = nextHeight;
 
       const pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
       canvas.width = Math.round(width * pixelRatio);
@@ -84,28 +95,40 @@ export function Snowfall() {
       const flakeCount = lowPower ? Math.round(baseCount * 0.58) : baseCount;
       const sparkleCount = lowPower ? 5 : 10;
 
+      const scaleX = width / previousWidth;
+      const scaleY = height / previousHeight;
+
       if (flakes.length === 0) {
         flakes = Array.from({ length: flakeCount }, () => createFlake());
       } else {
         for (const flake of flakes) {
-          flake.x = (flake.x / previousWidth) * width;
-          flake.y = (flake.y / previousHeight) * height;
+          flake.x *= scaleX;
+          flake.y *= scaleY;
         }
-        flakes.length = Math.min(flakes.length, flakeCount);
-        while (flakes.length < flakeCount) flakes.push(createFlake());
+        if (flakes.length > flakeCount) {
+          flakes.length = flakeCount;
+        } else {
+          while (flakes.length < flakeCount) flakes.push(createFlake());
+        }
       }
 
       if (sparkles.length === 0) {
         sparkles = Array.from({ length: sparkleCount }, createSparkle);
       } else {
         for (const sparkle of sparkles) {
-          sparkle.x = (sparkle.x / previousWidth) * width;
-          sparkle.y = (sparkle.y / previousHeight) * height;
+          sparkle.x *= scaleX;
+          sparkle.y *= scaleY;
         }
-        sparkles.length = Math.min(sparkles.length, sparkleCount);
-        while (sparkles.length < sparkleCount) sparkles.push(createSparkle());
+        if (sparkles.length > sparkleCount) {
+          sparkles.length = sparkleCount;
+        } else {
+          while (sparkles.length < sparkleCount) sparkles.push(createSparkle());
+        }
       }
     };
+
+    // Cache stato shadowBlur tra fiocchi consecutivi
+    let shadowBlurCache = 0;
 
     const animate = (now: number) => {
       if (document.hidden) {
@@ -118,43 +141,46 @@ export function Snowfall() {
       context.clearRect(0, 0, width, height);
 
       const wind = Math.sin(now * 0.00016) * 7 + Math.sin(now * 0.00007) * 3;
+      // shadowColor è costante per tutti i fiocchi: impostato una sola volta per frame
+      context.shadowColor = "rgba(220, 238, 255, 0.72)";
+
       for (const flake of flakes) {
         flake.phase += delta * (0.8 + flake.depth * 1.1);
         flake.y += flake.speed * delta;
         flake.x += (wind * flake.depth * 0.45 + Math.sin(flake.phase) * flake.drift) * delta;
 
-        if (flake.y > height + 12) Object.assign(flake, createFlake(false));
+        if (flake.y > height + 12) initFlake(flake, false);
         if (flake.x < -12) flake.x = width + 8;
-        if (flake.x > width + 12) flake.x = -8;
+        else if (flake.x > width + 12) flake.x = -8;
+
+        const targetBlur = flake.depth > 0.78 ? flake.radius * 1.6 : 0;
+        if (targetBlur !== shadowBlurCache) {
+          context.shadowBlur = targetBlur;
+          shadowBlurCache = targetBlur;
+        }
 
         context.beginPath();
         context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
         context.fillStyle = `rgba(238, 248, 255, ${flake.opacity})`;
-        context.shadowColor = lowPower ? "transparent" : "rgba(220, 238, 255, 0.72)";
-        context.shadowBlur = !lowPower && flake.depth > 0.78 ? flake.radius * 1.6 : 0;
         context.fill();
       }
 
-      context.shadowBlur = 0;
+      if (shadowBlurCache !== 0) {
+        context.shadowBlur = 0;
+        shadowBlurCache = 0;
+      }
+
+      // fillStyle costante per tutte le sparkle: impostato una volta
+      context.fillStyle = "rgba(220, 238, 255, 1)";
       for (const sparkle of sparkles) {
         sparkle.phase += delta * sparkle.speed;
         const opacity = Math.max(0, Math.sin(sparkle.phase)) * sparkle.opacity;
         if (opacity < 0.025) continue;
 
         context.globalAlpha = opacity;
-        context.fillStyle = "rgba(220, 238, 255, 1)";
-        context.fillRect(
-          sparkle.x - sparkle.radius * 1.8,
-          sparkle.y - 0.35,
-          sparkle.radius * 3.6,
-          0.7,
-        );
-        context.fillRect(
-          sparkle.x - 0.35,
-          sparkle.y - sparkle.radius * 1.8,
-          0.7,
-          sparkle.radius * 3.6,
-        );
+        const r = sparkle.radius;
+        context.fillRect(sparkle.x - r * 1.8, sparkle.y - 0.35, r * 3.6, 0.7);
+        context.fillRect(sparkle.x - 0.35, sparkle.y - r * 1.8, 0.7, r * 3.6);
       }
       context.globalAlpha = 1;
       frameId = window.requestAnimationFrame(animate);
@@ -174,14 +200,25 @@ export function Snowfall() {
       else start();
     };
 
+    // Coalescing resize: max 1 chiamata per frame
+    let resizeScheduled = false;
+    const scheduleResize = () => {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      requestAnimationFrame(() => {
+        resize();
+        resizeScheduled = false;
+      });
+    };
+
     resize();
-    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("resize", scheduleResize, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
     start();
 
     return () => {
       stop();
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", scheduleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);

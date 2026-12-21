@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpDown,
-  CheckCircle2,
   Play,
   Search,
   Send,
@@ -41,6 +40,25 @@ const products: CatalogProduct[] = CATEGORIES.flatMap((category) =>
   })),
 );
 
+const getStartingPrice = (product: CatalogProduct) =>
+  product.tiers.reduce<number | null>((minimum, tier) => {
+    if (tier.price === null) return minimum;
+    return minimum === null ? tier.price : Math.min(minimum, tier.price);
+  }, null);
+
+const getOfferTier = (
+  product: CatalogProduct,
+): (PriceTier & { price: number; originalPrice: number }) | undefined => {
+  if (product.id !== "plasma-static") return undefined;
+
+  return product.tiers.find(
+    (tier): tier is PriceTier & { price: number; originalPrice: number } =>
+      tier.weight === "5 g" &&
+      typeof tier.price === "number" &&
+      typeof tier.originalPrice === "number",
+  );
+};
+
 const getProductLink = (product?: CatalogProduct, weight?: string) => {
   if (!product) {
     return SITE.telegramUrl;
@@ -64,42 +82,60 @@ const getProductLink = (product?: CatalogProduct, weight?: string) => {
   );
 };
 
-function ProductMedia({ product, large = false }: { product: CatalogProduct; large?: boolean }) {
+function ProductMedia({
+  product,
+  large = false,
+  paused = false,
+}: {
+  product: CatalogProduct;
+  large?: boolean;
+  paused?: boolean;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const isIntersectingRef = useRef(false);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
+    const playVideo = () => {
+      if (!isIntersectingRef.current || paused || videoError) return;
+
+      video.defaultPlaybackRate = 1;
+      video.playbackRate = 1;
+      void video.play().catch((error: unknown) => {
+        if (
+          error instanceof DOMException &&
+          (error.name === "NotAllowedError" || error.name === "AbortError")
+        ) {
+          return;
+        }
+        console.error(`Unable to play video for "${product.name}".`, error);
+      });
+    };
+    const handleLoadedData = () => playVideo();
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          void video.play().catch((error: unknown) => {
-            if (
-              error instanceof DOMException &&
-              (error.name === "NotAllowedError" || error.name === "AbortError")
-            ) {
-              return;
-            }
-            console.error(`Unable to play video for "${product.name}".`, error);
-          });
-        } else {
-          video.pause();
-        }
+        isIntersectingRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) playVideo();
+        else video.pause();
       },
       { rootMargin: "120px 0px", threshold: 0.01 },
     );
 
+    video.addEventListener("loadeddata", handleLoadedData);
     observer.observe(video);
     return () => {
+      video.removeEventListener("loadeddata", handleLoadedData);
       observer.disconnect();
       video.pause();
     };
-  }, [product.name]);
+  }, [paused, product.name, videoError]);
 
   return (
     <div className={`product-media${large ? " product-media-large" : ""}`}>
-      {product.video ? (
+      {product.video && !videoError ? (
         <video
           ref={videoRef}
           src={product.video}
@@ -107,11 +143,28 @@ function ProductMedia({ product, large = false }: { product: CatalogProduct; lar
           muted
           playsInline
           controls={large}
-          preload={large ? "metadata" : "none"}
+          preload="metadata"
+          onLoadedMetadata={(event) => {
+            event.currentTarget.defaultPlaybackRate = 1;
+            event.currentTarget.playbackRate = 1;
+          }}
+          onError={(event) => {
+            setVideoError(true);
+            console.error(`Unable to load video for "${product.name}".`, event.currentTarget.error);
+          }}
           aria-label={`Video del prodotto ${product.name}`}
         />
       ) : product.image ? (
         <img src={product.image} alt={product.name} loading="lazy" />
+      ) : videoError ? (
+        <div
+          className="product-placeholder product-video-error"
+          role="img"
+          aria-label={`Video non disponibile per ${product.name}`}
+        >
+          <ShieldCheck aria-hidden="true" />
+          <span>Video non disponibile</span>
+        </div>
       ) : (
         <div className="product-placeholder" aria-hidden="true">
           <ShieldCheck />
@@ -136,11 +189,21 @@ export function CatalogSection() {
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("it");
     const filtered = products.filter((product) => {
+      const searchableText = [
+        product.name,
+        product.description,
+        product.categoryName,
+        product.categoryDescription,
+        ...product.tiers.flatMap((tier) => [
+          tier.weight,
+          tier.price === null ? "in privato" : String(tier.price),
+        ]),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase("it");
       const matchesQuery =
-        !normalizedQuery ||
-        `${product.name} ${product.categoryName} ${product.categoryDescription}`
-          .toLocaleLowerCase("it")
-          .includes(normalizedQuery);
+        !normalizedQuery || searchableText.includes(normalizedQuery);
       const matchesCategory = CATEGORIES.some(
         (category) => category.id === filter && product.categoryId === category.id,
       );
@@ -168,6 +231,7 @@ export function CatalogSection() {
       })).filter((group) => group.items.length > 0),
     [visibleProducts],
   );
+  const selectedTier = selectedProduct?.tiers.find((tier) => tier.weight === selectedWeight);
 
   const openProduct = (product: CatalogProduct) => {
     setSelectedProduct(product);
@@ -264,53 +328,62 @@ export function CatalogSection() {
               </div>
 
               <div className="product-grid">
-                {items.map((product, index) => (
-                  <article
-                    key={product.id}
-                    className="product-card"
-                    style={{ animationDelay: `${Math.min(index, 5) * 90}ms` }}
-                  >
-                    <button
-                      type="button"
-                      className="product-image-button"
-                      onClick={() => openProduct(product)}
-                      aria-label={`Apri ${product.name}`}
+                {items.map((product, index) => {
+                  const startingPrice = getStartingPrice(product);
+                  const offerTier = getOfferTier(product);
+
+                  return (
+                    <article
+                      key={product.id}
+                      className="product-card"
+                      style={{ animationDelay: `${Math.min(index, 5) * 90}ms` }}
                     >
-                      <ProductMedia product={product} />
-                      <span className="availability-badge">
-                        <CheckCircle2 aria-hidden="true" /> DISPONIBILE
-                      </span>
-                    </button>
-                    <div className="product-card-body">
-                      <div className="product-category">{product.categoryName}</div>
-                      <h3>{product.name}</h3>
-                      <p>{product.categoryDescription}</p>
-                      <div className="product-card-bottom">
-                        <span className="product-price">
-                          DA{" "}
-                          <strong>
-                            €
-                            {Math.min(
-                              ...product.tiers
-                                .filter(
-                                  (tier): tier is PriceTier & { price: number } =>
-                                    tier.price !== null,
-                                )
-                                .map((tier) => tier.price),
-                            )}
-                          </strong>
-                        </span>
-                        <button
-                          type="button"
-                          className="product-select"
-                          onClick={() => openProduct(product)}
+                      <button
+                        type="button"
+                        className="product-image-button"
+                        onClick={() => openProduct(product)}
+                        aria-label={`Apri ${product.name}`}
+                      >
+                        <ProductMedia product={product} paused={selectedProduct !== null} />
+                        <span
+                          className={`availability-badge${offerTier ? " product-offer-badge" : ""}`}
                         >
-                          SCEGLI <span aria-hidden="true">↗</span>
-                        </button>
+                          {offerTier ? "OFFERTA" : "DISPONIBILE"}
+                        </span>
+                      </button>
+                      <div className="product-card-body">
+                        <div className="product-category">{product.categoryName}</div>
+                        <h3>{product.name}</h3>
+                        <p>{product.description ?? product.categoryDescription}</p>
+                        <div className="product-card-bottom">
+                          <span className="product-price">
+                            {startingPrice === null ? (
+                              "IN PRIVATO"
+                            ) : (
+                              <>
+                                DA <strong>€{startingPrice}</strong>
+                              </>
+                            )}
+                            {offerTier && (
+                              <span className="product-offer-price">
+                                <span>{offerTier.weight}</span>
+                                <s className="offer-original-price">€{offerTier.originalPrice}</s>
+                                <strong>€{offerTier.price}</strong>
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            className="product-select"
+                            onClick={() => openProduct(product)}
+                          >
+                            SCEGLI <span aria-hidden="true">↗</span>
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             </section>
           ))}
@@ -365,6 +438,15 @@ export function CatalogSection() {
                     </option>
                   ))}
                 </select>
+                {selectedTier &&
+                  selectedTier.originalPrice != null &&
+                  selectedTier.price !== null && (
+                    <span className="selected-offer-price" aria-live="polite">
+                      <span>{selectedTier.weight}</span>
+                      <s className="offer-original-price">€{selectedTier.originalPrice}</s>
+                      <strong>€{selectedTier.price}</strong>
+                    </span>
+                  )}
               </label>
 
               <div className="modal-price-list">
@@ -376,7 +458,24 @@ export function CatalogSection() {
                     onClick={() => setSelectedWeight(tier.weight)}
                   >
                     <span>{tier.weight}</span>
-                    <strong>{tier.price === null ? "IN PRIVATO" : `€${tier.price}`}</strong>
+                    <strong
+                      className={
+                        tier.originalPrice != null && tier.price !== null
+                          ? "modal-offer-price"
+                          : undefined
+                      }
+                    >
+                      {tier.price === null ? (
+                        "IN PRIVATO"
+                      ) : tier.originalPrice != null ? (
+                        <>
+                          <s className="offer-original-price">€{tier.originalPrice}</s>
+                          <span>€{tier.price}</span>
+                        </>
+                      ) : (
+                        `€${tier.price}`
+                      )}
+                    </strong>
                   </button>
                 ))}
               </div>
@@ -392,7 +491,7 @@ export function CatalogSection() {
               </a>
               <p className="availability-note">
                 <ShieldCheck aria-hidden="true" />
-                Disponibilità e modalità di ritiro da confermare con lo staff.
+                Modalità di ritiro da confermare con lo staff.
               </p>
             </div>
           </DialogContent>

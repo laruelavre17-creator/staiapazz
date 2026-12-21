@@ -20,7 +20,11 @@ export const SITE = {
 };
 
 // Riportato a numero, così i calcoli del frontend funzionano
-export type PriceTier = { weight: string; price: number | null };
+export type PriceTier = {
+  weight: string;
+  price: number | null;
+  originalPrice?: number | null;
+};
 export type ProductTag = "new" | "featured";
 
 export type Product = {
@@ -85,7 +89,7 @@ export const CATEGORIES: Category[] = [
         id: "nectar-boyz-carta-oro",
         name: "⚠️NECTAR BOYZ 🏆\n🤝CARTA ORO🥇",
         description: "STRAIN\n\n• Pinadawg🚀\n• Fruit joy🍒🍋",
-        video: "/IMG_0459.MOV",
+        video: "/IMG_0459.mp4",
         tags: ["new"],
         publishedAt: "2026-12-04",
         tiers: [
@@ -119,7 +123,7 @@ export const CATEGORIES: Category[] = [
         publishedAt: "2026-12-20",
         tiers: [
           { weight: "1.20 g", price: 20 },
-          { weight: "5 g", price: 70 },
+          { weight: "5 g", price: 70, originalPrice: 90 },
           { weight: "10 g", price: 140 },
           { weight: "50 g", price: 500 },
           { weight: "100 g", price: 1100 },
